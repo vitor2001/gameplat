@@ -1,0 +1,7 @@
+Para [nome],
+
+[Escreva aqui a sua carta. Este texto pode ser personalizado em
+assets/letter_template.txt antes de gerar uma nova versao do jogo.]
+
+Com carinho,
+[assinatura]
