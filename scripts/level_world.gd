@@ -172,6 +172,21 @@ func _add_platform(x: float, y: float, width: float, height: float) -> void:
 	top.polygon = PackedVector2Array([Vector2(0, 0), Vector2(width, 0), Vector2(width, 5), Vector2(0, 5)])
 	top.color = Color("#87bd69") if LEVELS[level_index].theme != 1 else Color("#d7978c")
 	body.add_child(top)
+	var tile_name := "grass_tile.png"
+	if LEVELS[level_index].theme == 1:
+		tile_name = "stone_tile.png"
+	elif LEVELS[level_index].theme == 2:
+		tile_name = "snow_tile.png"
+	var tile_texture := load("res://assets/sprites/" + tile_name)
+	var tile_x := 0.0
+	while tile_x < width:
+		var tile := Sprite2D.new()
+		tile.texture = tile_texture
+		tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tile.scale = Vector2(32.0 / 115.0, 40.0 / 55.0)
+		tile.position = Vector2(tile_x + 16.0, 20.0)
+		body.add_child(tile)
+		tile_x += 32.0
 	add_child(body)
 
 func _add_heart(at: Vector2) -> void:

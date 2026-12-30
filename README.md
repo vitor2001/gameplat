@@ -24,5 +24,6 @@ O workflow `.github/workflows/android.yml` configura Godot 4.3, Android SDK e um
 - `scripts/hud.gd` — HUD e controles de toque.
 - `scripts/audio_manager.gd` — trilha e efeitos sintetizados localmente, sem arquivos ou downloads externos.
 - `assets/letter_template.txt` — texto romântico editável da conclusão.
+- `assets/sprites/` — sprites originais enviados para Vitor, Lari, cenários, itens, interface e cena final.
 
 Não há dependências de rede nem pacotes de terceiros em tempo de jogo.

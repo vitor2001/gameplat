@@ -150,19 +150,14 @@ func _show_letter() -> void:
 	mode = "letter"
 	hud.show_menu()
 	overlay = _make_overlay()
-	var panel := _panel(overlay, Vector2(72, 31), Vector2(336, 205))
-	_text(panel, "NOSSO DESTINO", Vector2(91, 12), 20)
-	_text(panel, "Vitor e Lari chegaram juntos.", Vector2(65, 39), 13)
-	var letter := FileAccess.get_file_as_string("res://assets/letter_template.txt")
-	var letter_label := Label.new()
-	letter_label.text = letter
-	letter_label.position = Vector2(23, 69)
-	letter_label.size = Vector2(290, 78)
-	letter_label.add_theme_font_size_override("font_size", 11)
-	letter_label.add_theme_color_override("font_color", Color("#fff1d2"))
-	letter_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	panel.add_child(letter_label)
-	var finish := _button(panel, "JOGAR DE NOVO", Vector2(111, 169), Vector2(112, 25))
+	var portrait := TextureRect.new()
+	portrait.texture = load("res://assets/sprites/07_final_romantico.png")
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	overlay.add_child(portrait)
+	var finish := _button(overlay, "JOGAR DE NOVO", Vector2(182, 238), Vector2(116, 24))
 	finish.pressed.connect(_start_game)
 
 func _make_overlay() -> Control:
