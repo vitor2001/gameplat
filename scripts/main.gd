@@ -122,7 +122,7 @@ func _on_switched(active_name: String) -> void:
 func _refresh_hud(active_name: String = "") -> void:
 	if not is_instance_valid(world):
 		return
-	var name_to_show := active_name if not active_name.is_empty() else world.get_active_name()
+	var name_to_show: String = active_name if not active_name.is_empty() else str(world.get_active_name())
 	hud.update_status(world.hearts, world.total_hearts, name_to_show, world.defeated_enemies, world.total_enemies, world.lives)
 
 func _on_stage_finished() -> void:

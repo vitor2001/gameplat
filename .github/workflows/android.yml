@@ -36,7 +36,7 @@ jobs:
       - name: Import project
         run: godot --headless --editor --path . --import --quit
       - name: Run gameplay smoke test
-        run: godot --headless --path . --script res://tests/smoke_test.gd
+        run: timeout 60s godot --headless --path . --script res://tests/smoke_test.gd
       - name: Create ephemeral debug signing key
         run: |
           mkdir -p "$HOME/.android"
