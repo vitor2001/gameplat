@@ -1,13 +1,13 @@
 # Nossa Aventura
 
-Jogo de plataforma 2D offline para Vitor e Lari, feito em Godot 4.3. O projeto usa desenho pixel-art procedural (sem assets externos), física `CharacterBody2D`, controles de teclado e controles virtuais, e exporta para Android em orientação horizontal.
+Jogo de plataforma 2D offline para Vitor e Lari, feito em Godot 4.3. O projeto usa os sprites fornecidos, física `CharacterBody2D`, controles de teclado e controles virtuais, e exporta para Android em orientação horizontal.
 
 ## Jogar e desenvolver
 
 1. Instale Godot 4.3 (editor/standard) e abra `project.godot`.
 2. Pressione **F6/F5** para executar. No computador: setas ou A/D para mover, Espaço/↑ para pular, Tab para alternar personagens, E para interagir e Esc para pausar.
-3. No Android, os botões na tela substituem o teclado. Lari pode dar pulo duplo; Vitor empurra a caixa da segunda fase até a placa luminosa.
-4. Colete todos os corações de cada fase e alcance o portal. Na fase final, leve também o outro personagem até o portal. Cair retorna ao checkpoint mais recente.
+3. No Android, os botões na tela substituem o teclado. Lari pode dar pulo duplo; Vitor empurra a caixa da segunda fase até a placa luminosa. Também é possível pisar na placa para abrir a passagem. A HUD mostra o controle de cada fase.
+4. Corações são opcionais: explore e alcance a saída para avançar. Na fase final, leve também o outro personagem até o portal. Cair retorna ao checkpoint mais recente.
 5. O melhor avanço de fase fica em `user://progress.cfg`. A carta final pode ser editada em `assets/letter_template.txt`.
 
 ## Android
@@ -19,7 +19,7 @@ O workflow `.github/workflows/android.yml` configura Godot 4.3, Android SDK e um
 - `scenes/main.tscn` — cena inicial.
 - `scripts/main.gd` — estados de menu, pausa, progressão e salvamento.
 - `scripts/level_world.gd` — dados e construção das três fases, câmera, colisões, itens, checkpoints e portais.
-- `scripts/player.gd` — movimentação, pulo, física e desenho dos personagens.
+- `scripts/player.gd` — movimentação, pulo, física e animação dos sprites dos personagens.
 - `scripts/props.gd` — caixa, placa e portal.
 - `scripts/hud.gd` — HUD e controles de toque.
 - `scripts/audio_manager.gd` — trilha e efeitos sintetizados localmente, sem arquivos ou downloads externos.

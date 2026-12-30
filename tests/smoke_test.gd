@@ -18,6 +18,17 @@ func _run() -> void:
 		return
 	await create_timer(0.6).timeout
 	var vitor: CharacterBody2D = world.players[0]
+	var vitor_sprite := vitor.get_node("CharacterSprite") as Sprite2D
+	var lari_sprite := world.players[1].get_node("CharacterSprite") as Sprite2D
+	if not _expect(vitor_sprite.texture != null and vitor_sprite.vframes == 3, "Vitor's complete three-row animation sheet should load"):
+		return
+	if not _expect(lari_sprite.texture != null and lari_sprite.vframes == 2, "Lari's two-row animation sheet should not read a missing row"):
+		return
+	if not _expect(vitor.is_on_floor(), "Vitor should settle on the ground"):
+		return
+	var sprite_bottom: float = vitor.global_position.y + vitor_sprite.position.y + float(vitor_sprite.texture.get_height() / vitor_sprite.vframes) * vitor_sprite.scale.y / 2.0
+	if not _expect(absf(sprite_bottom - vitor.global_position.y) < 1.0, "Vitor's sprite feet should align with his floor collision"):
+		return
 	var start_x := vitor.global_position.x
 	Input.action_press("move_right")
 	await create_timer(0.3).timeout
@@ -58,7 +69,6 @@ func _run() -> void:
 	if not _expect(world.hearts == 1, "Touching a heart should collect it"):
 		return
 
-	world.hearts = world.total_hearts
 	vitor.global_position = Vector2(1680, 230)
 	world.players[world.active_player].global_position = Vector2(1680, 230)
 	await create_timer(0.12).timeout
@@ -68,14 +78,27 @@ func _run() -> void:
 	world = main.get("world")
 	if not _expect(world.level_index == 1, "Level two should load"):
 		return
+	if not _expect(world.gate.global_position.y == 230.0, "The Campos doorway should sit on the ground"):
+		return
+	var barrier: StaticBody2D = world.gate.get_node("Barrier")
+	var gate_art := world.gate.get_node("GateArt") as Sprite2D
+	var gate_bottom: float = world.gate.global_position.y + gate_art.position.y + float(gate_art.texture.get_height()) * gate_art.scale.y / 2.0
+	if not _expect(absf(gate_bottom - 230.0) < 1.0, "The Campos door artwork should be bottom-aligned with the floor"):
+		return
+	if not _expect(barrier.collision_layer == 1, "The Campos door should block the path before the plate"):
+		return
 	var crate: Node2D = world.crate
 	var original_crate_x := crate.position.x
 	world.players[0].global_position = crate.global_position + Vector2(-24, 0)
 	world.call("_interact")
 	if not _expect(crate.position.x > original_crate_x, "Vitor should be able to push the crate"):
 		return
-	world.hearts = world.total_hearts
-	crate.position.x = world.plate_x
+	world.players[0].global_position = Vector2(world.plate_x, 230)
+	await create_timer(0.05).timeout
+	if not _expect(world.gate_open, "Plate should open doorway (player=%s plate=%s)" % [world.players[0].global_position, world.plate_x]):
+		return
+	if not _expect(barrier.collision_layer == 0, "The opened door should no longer block the path"):
+		return
 	world.players[0].global_position = Vector2(1850, 230)
 	await create_timer(0.12).timeout
 	if not _expect(main.get("stage") == 2, "The second portal should advance to level three"):
@@ -84,7 +107,6 @@ func _run() -> void:
 	world = main.get("world")
 	if not _expect(world.level_index == 2, "Level three should load"):
 		return
-	world.hearts = world.total_hearts
 	world.crate.position.x = world.plate_x
 	world.players[0].global_position = Vector2(2000, 230)
 	world.players[1].global_position = Vector2(1900, 230)

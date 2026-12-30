@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dte2irlkaacmn"
-path="res://.godot/imported/stone_tile.png-d91119611d2057396421ec6f8620f5e9.ctex"
+uid="uid://cj1vra5vtnyyc"
+path="res://.godot/imported/checkpoint_flag.png-2e3f044787a3c7e0f0152254dff788ca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/stone_tile.png"
-dest_files=["res://.godot/imported/stone_tile.png-d91119611d2057396421ec6f8620f5e9.ctex"]
+source_file="res://assets/sprites/checkpoint_flag.png"
+dest_files=["res://.godot/imported/checkpoint_flag.png-2e3f044787a3c7e0f0152254dff788ca.ctex"]
 
 [params]
 

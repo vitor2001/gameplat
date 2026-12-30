@@ -10,38 +10,35 @@ signal sound_requested(name: String)
 const PlayerScript := preload("res://scripts/player.gd")
 const LEVELS := [
 	{
-		"title": "O inicio da aventura",
+		"title": "O início da aventura",
 		"theme": 0,
 		"width": 1720,
-		"start": Vector2(70, 190),
-		"platforms": [[0, 230, 420, 40], [470, 230, 350, 40], [865, 230, 380, 40], [1300, 230, 420, 40],
-			[180, 176, 90, 12], [335, 145, 95, 12], [565, 178, 90, 12], [730, 145, 90, 12], [970, 177, 95, 12], [1130, 145, 100, 12], [1400, 180, 100, 12]],
-		"hearts": [[210, 154], [600, 154], [1000, 153], [1450, 155]],
-		"checkpoints": [810],
+		"start": Vector2(145, 230),
+		"platforms": [[0, 230, 1720, 40], [395, 170, 120, 10], [840, 158, 135, 10], [1260, 170, 120, 10]],
+		"hearts": [[260, 196], [455, 163], [900, 148], [1315, 163], [1570, 196]],
+		"checkpoints": [840],
 		"crate": null
 	},
 	{
-		"title": "Memorias de Campos",
+		"title": "Memórias de Campos",
 		"theme": 1,
 		"width": 1920,
-		"start": Vector2(65, 190),
-		"platforms": [[0, 230, 380, 40], [430, 230, 310, 40], [790, 230, 300, 40], [1140, 230, 330, 40], [1510, 230, 410, 40],
-			[135, 174, 85, 12], [300, 140, 90, 12], [500, 177, 85, 12], [665, 140, 90, 12], [875, 175, 95, 12], [1040, 140, 95, 12], [1255, 175, 90, 12], [1415, 140, 95, 12], [1660, 175, 90, 12]],
-		"hearts": [[160, 152], [535, 153], [920, 151], [1295, 151], [1695, 151]],
-		"checkpoints": [740, 1470],
-		"crate": [960, 230],
-		"plate": [1080, 219]
+		"start": Vector2(145, 230),
+		"platforms": [[0, 230, 1920, 40], [300, 170, 125, 10], [720, 158, 140, 10], [1110, 170, 130, 10], [1510, 158, 145, 10]],
+		"hearts": [[220, 196], [360, 163], [785, 150], [1160, 163], [1575, 150], [1775, 196]],
+		"checkpoints": [720, 1450],
+		"crate": [900, 230],
+		"plate": [1040, 219]
 	},
 	{
 		"title": "Nosso destino",
 		"theme": 2,
 		"width": 2050,
-		"start": Vector2(65, 190),
-		"platforms": [[0, 230, 350, 40], [400, 230, 320, 40], [770, 230, 300, 40], [1120, 230, 350, 40], [1520, 230, 530, 40],
-			[100, 174, 100, 12], [260, 140, 90, 12], [470, 177, 100, 12], [630, 137, 95, 12], [835, 174, 100, 12], [1000, 137, 95, 12], [1200, 174, 100, 12], [1380, 138, 100, 12], [1600, 176, 100, 12], [1790, 140, 100, 12]],
-		"hearts": [[130, 152], [500, 153], [875, 150], [1240, 150], [1640, 152], [1830, 116]],
-		"checkpoints": [720, 1470],
-		"crate": [1300, 230],
+		"start": Vector2(145, 230),
+		"platforms": [[0, 230, 2050, 40], [370, 170, 130, 10], [790, 158, 140, 10], [1220, 170, 130, 10], [1660, 158, 140, 10]],
+		"hearts": [[210, 196], [435, 163], [850, 150], [1285, 163], [1730, 150], [1950, 196]],
+		"checkpoints": [790, 1460],
+		"crate": [1290, 230],
 		"final": true
 	}
 ]
@@ -74,6 +71,7 @@ func _build_level() -> void:
 	plate_x = -1.0
 	var data: Dictionary = LEVELS[level_index]
 	checkpoint = data.start
+	_add_scenery()
 	for platform in data.platforms:
 		_add_platform(platform[0], platform[1], platform[2], platform[3])
 	for heart_position in data.hearts:
@@ -117,22 +115,27 @@ func _physics_process(delta: float) -> void:
 		if absf(p.global_position.y - crate.global_position.y) < 30.0 and absf(p.global_position.x - crate.global_position.x) < 38.0:
 			crate.position.x = clampf(crate.position.x + p.facing * 85.0 * delta, 40.0, float(LEVELS[level_index].width) - 120.0)
 	if crate != null:
-		gate_open = absf(crate.position.x - plate_x) < 25.0
+		var player_on_plate := false
+		for p in players:
+			if absf(p.global_position.x - plate_x) < 24.0 and absf(p.global_position.y - 218.0) < 38.0:
+				player_on_plate = true
+		gate_open = gate_open or absf(crate.position.x - plate_x) < 30.0 or player_on_plate
 		gate.visible = not gate_open
+		gate.call("set_open", gate_open)
 		if gate_open:
 			gate.queue_redraw()
 	else:
-		gate_open = hearts >= total_hearts
-		gate.visible = not gate_open
+		gate_open = true
+		gate.visible = false
+		gate.call("set_open", true)
 	var goal_x := float(LEVELS[level_index].width) - 100.0
-	if gate_open or crate == null:
-		if players[active_player].global_position.x >= goal_x and hearts >= total_hearts:
-			if LEVELS[level_index].get("final", false):
-				var other := players[1 - active_player]
-				if other.global_position.x >= goal_x - 135.0:
-					stage_finished.emit()
-			else:
+	if players[active_player].global_position.x >= goal_x and gate_open:
+		if LEVELS[level_index].get("final", false):
+			var other := players[1 - active_player]
+			if other.global_position.x >= goal_x - 135.0:
 				stage_finished.emit()
+		else:
+			stage_finished.emit()
 
 func _switch_player() -> void:
 	if players.is_empty():
@@ -166,25 +169,22 @@ func _add_platform(x: float, y: float, width: float, height: float) -> void:
 	body.add_child(shape_node)
 	var visual := Polygon2D.new()
 	visual.polygon = PackedVector2Array([Vector2.ZERO, Vector2(width, 0), Vector2(width, height), Vector2(0, height)])
-	visual.color = Color("#477b54") if LEVELS[level_index].theme != 1 else Color("#80594f")
+	visual.color = Color("#263b38") if LEVELS[level_index].theme == 2 else Color("#4b4038")
 	body.add_child(visual)
-	var top := Polygon2D.new()
-	top.polygon = PackedVector2Array([Vector2(0, 0), Vector2(width, 0), Vector2(width, 5), Vector2(0, 5)])
-	top.color = Color("#87bd69") if LEVELS[level_index].theme != 1 else Color("#d7978c")
-	body.add_child(top)
-	var tile_name := "grass_tile.png"
+	var tile_name := "grass_block.png"
 	if LEVELS[level_index].theme == 1:
-		tile_name = "stone_tile.png"
+		tile_name = "stone_block.png"
 	elif LEVELS[level_index].theme == 2:
-		tile_name = "snow_tile.png"
+		tile_name = "snow_block.png"
 	var tile_texture := load("res://assets/sprites/" + tile_name)
+	var render_height := maxf(height, 24.0)
 	var tile_x := 0.0
 	while tile_x < width:
 		var tile := Sprite2D.new()
 		tile.texture = tile_texture
 		tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tile.scale = Vector2(32.0 / 115.0, 40.0 / 55.0)
-		tile.position = Vector2(tile_x + 16.0, 20.0)
+		tile.scale = Vector2(32.0 / float(tile_texture.get_width()), render_height / float(tile_texture.get_height()))
+		tile.position = Vector2(tile_x + 16.0, render_height / 2.0)
 		body.add_child(tile)
 		tile_x += 32.0
 	add_child(body)
@@ -200,6 +200,11 @@ func _add_heart(at: Vector2) -> void:
 	shape_node.shape = shape
 	heart.add_child(shape_node)
 	heart.add_to_group("collectibles")
+	var art := Sprite2D.new()
+	art.texture = load("res://assets/sprites/heart_sprite.png")
+	art.scale = Vector2(0.42, 0.42)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	heart.add_child(art)
 	heart.body_entered.connect(_collect_heart.bind(heart))
 	add_child(heart)
 
@@ -220,12 +225,17 @@ func _add_checkpoint(x: float) -> void:
 	shape.size = Vector2(25, 48)
 	shape_node.shape = shape
 	marker.add_child(shape_node)
+	var flag := Sprite2D.new()
+	flag.texture = load("res://assets/sprites/checkpoint_flag.png")
+	flag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	flag.scale = Vector2(0.34, 0.34)
+	marker.add_child(flag)
 	marker.body_entered.connect(_on_checkpoint.bind(marker))
 	add_child(marker)
 
 func _on_checkpoint(body: Node2D, marker: Area2D) -> void:
 	if body is CharacterBody2D:
-		checkpoint = marker.global_position + Vector2(25, -15)
+		checkpoint = marker.global_position + Vector2(25, 25)
 		marker.queue_free()
 		sound_requested.emit("checkpoint")
 		checkpoint_reached.emit(checkpoint)
@@ -242,18 +252,30 @@ func _add_crate(at: Array) -> void:
 
 func _add_plate(x: float) -> void:
 	var marker := Node2D.new()
-	marker.position = Vector2(x, 224)
+	marker.position = Vector2(x, 230)
 	marker.set_script(load("res://scripts/props.gd"))
 	marker.kind = "plate"
 	add_child(marker)
 
 func _add_gate(x: float) -> Node2D:
 	var result := Node2D.new()
-	result.position = Vector2(x, 180)
+	result.position = Vector2(x, 230)
 	result.set_script(load("res://scripts/props.gd"))
-	result.kind = "gate"
+	result.kind = "portal" if LEVELS[level_index].get("final", false) else "gate"
 	add_child(result)
 	return result
+
+func _add_scenery() -> void:
+	var theme := int(LEVELS[level_index].theme)
+	var width := float(LEVELS[level_index].width)
+	var background_name: String = ["mountain_backdrop.png", "campos_backdrop.png", "sunset_backdrop.png"][theme]
+	var background := load("res://assets/sprites/" + background_name)
+	for x in range(0, int(width), 480):
+		var sky := Sprite2D.new()
+		sky.texture = background
+		sky.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sky.position = Vector2(x + 240.0, 135.0)
+		add_child(sky)
 
 func _on_player_fell() -> void:
 	for player in players:
@@ -264,30 +286,6 @@ func _on_player_fell() -> void:
 	for player in players:
 		if is_instance_valid(player):
 			player.invulnerable = false
-
-func _draw() -> void:
-	var width := float(LEVELS[level_index].width)
-	var theme := int(LEVELS[level_index].theme)
-	var sky: Color = [Color("#8bc8d7"), Color("#b8cfe1"), Color("#263959")][theme]
-	draw_rect(Rect2(0, -100, width, 500), sky)
-	if theme == 0:
-		for i in 12:
-			var x := float(i * 170)
-			draw_colored_polygon(PackedVector2Array([Vector2(x, 230), Vector2(x + 95, 72 + (i % 3) * 14), Vector2(x + 200, 230)]), Color("#6a9c92"))
-			draw_colored_polygon(PackedVector2Array([Vector2(x + 63, 125), Vector2(x + 95, 72 + (i % 3) * 14), Vector2(x + 125, 125)]), Color("#e7f2e7"))
-	elif theme == 1:
-		for i in 7:
-			var x := float(i * 300 + 80)
-			draw_rect(Rect2(x, 110, 82, 72), Color("#dbc39c"))
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 10, 112), Vector2(x + 41, 65), Vector2(x + 92, 112)]), Color("#754d54"))
-			for j in 3:
-				draw_circle(Vector2(x - 25 + j * 24, 215), 8, Color("#bd78a7"))
-	elif theme == 2:
-		for i in 16:
-			var x := float(i * 145)
-			draw_circle(Vector2(x + 35, 155), 29, Color("#21364d"))
-			draw_rect(Rect2(x + 21, 156, 28, 72), Color("#21364d"))
-			draw_circle(Vector2(x + 34, 128), 30, Color("#d2a55f", 0.8))
 
 func get_title() -> String:
 	return str(LEVELS[level_index].title)

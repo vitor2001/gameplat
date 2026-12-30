@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6fhkjcwv48h6"
-path="res://.godot/imported/snow_tile.png-78d350d6be9af7964bd08e05503929c8.ctex"
+uid="uid://sinr52jr83fn"
+path="res://.godot/imported/campos_backdrop.png-a32ab257d66ee95591629998e0207e1f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/snow_tile.png"
-dest_files=["res://.godot/imported/snow_tile.png-78d350d6be9af7964bd08e05503929c8.ctex"]
+source_file="res://assets/sprites/campos_backdrop.png"
+dest_files=["res://.godot/imported/campos_backdrop.png-a32ab257d66ee95591629998e0207e1f.ctex"]
 
 [params]
 

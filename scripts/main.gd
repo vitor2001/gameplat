@@ -60,6 +60,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_menu_overlay() -> void:
 	_clear_overlay()
 	overlay = _make_overlay()
+	var backdrop := TextureRect.new()
+	backdrop.texture = load("res://assets/sprites/mountain_backdrop.png")
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(backdrop)
+	_add_overlay_shade(overlay, Color("#15243a99"))
 	var panel := _panel(overlay, Vector2(135, 72), Vector2(210, 126))
 	_text(panel, "NOSSA AVENTURA", Vector2(20, 13), 19)
 	_text(panel, "Uma jornada em dupla", Vector2(42, 39), 12)
@@ -123,6 +132,7 @@ func _pause() -> void:
 	mode = "paused"
 	get_tree().paused = true
 	overlay = _make_overlay()
+	_add_overlay_shade(overlay, Color("#10182aa8"))
 	var panel := _panel(overlay, Vector2(155, 91), Vector2(170, 100))
 	_text(panel, "PAUSADO", Vector2(48, 15), 19)
 	var resume := _button(panel, "CONTINUAR", Vector2(36, 44), Vector2(98, 25))
@@ -148,16 +158,18 @@ func _show_letter() -> void:
 		world.queue_free()
 	world = null
 	mode = "letter"
+	hud.visible = false
 	hud.show_menu()
 	overlay = _make_overlay()
 	var portrait := TextureRect.new()
 	portrait.texture = load("res://assets/sprites/07_final_romantico.png")
-	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	portrait.position = Vector2(0, 19)
+	portrait.size = Vector2(480, 213)
 	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	overlay.add_child(portrait)
-	var finish := _button(overlay, "JOGAR DE NOVO", Vector2(182, 238), Vector2(116, 24))
+	var finish := _button(overlay, "JOGAR DE NOVO", Vector2(181, 238), Vector2(118, 25))
 	finish.pressed.connect(_start_game)
 
 func _make_overlay() -> Control:
@@ -169,6 +181,13 @@ func _make_overlay() -> Control:
 	result.process_mode = Node.PROCESS_MODE_ALWAYS
 	overlay_layer.add_child(result)
 	return result
+
+func _add_overlay_shade(parent: Control, shade: Color) -> void:
+	var background := ColorRect.new()
+	background.color = shade
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(background)
 
 func _panel(parent: Control, at: Vector2, dimensions: Vector2) -> Panel:
 	var result := Panel.new()
@@ -197,6 +216,21 @@ func _button(parent: Control, caption: String, at: Vector2, dimensions: Vector2)
 	result.position = at
 	result.size = dimensions
 	result.add_theme_font_size_override("font_size", 12)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color("#405f70")
+	normal.border_color = Color("#e6cf91")
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(7)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#587f8d")
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#2c465c")
+	result.add_theme_stylebox_override("normal", normal)
+	result.add_theme_stylebox_override("hover", hover)
+	result.add_theme_stylebox_override("pressed", pressed)
+	result.add_theme_stylebox_override("focus", normal)
+	result.add_theme_color_override("font_color", Color("#fff3d4"))
+	result.add_theme_color_override("font_hover_color", Color.WHITE)
 	parent.add_child(result)
 	return result
 

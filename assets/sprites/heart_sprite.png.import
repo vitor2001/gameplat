@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b17nab3snrwnm"
-path="res://.godot/imported/door.png-3ee73939605461ff1e6ac88070535c2f.ctex"
+uid="uid://ckiprojyuyuxo"
+path="res://.godot/imported/heart_sprite.png-850d7d40caba5c6173b690b3eb2c7ea1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/door.png"
-dest_files=["res://.godot/imported/door.png-3ee73939605461ff1e6ac88070535c2f.ctex"]
+source_file="res://assets/sprites/heart_sprite.png"
+dest_files=["res://.godot/imported/heart_sprite.png-850d7d40caba5c6173b690b3eb2c7ea1.ctex"]
 
 [params]
 

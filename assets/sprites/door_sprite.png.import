@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://82dfl8p1scmh"
-path="res://.godot/imported/wood_tile.png-4e3e0712c8a8be3dcb4d4a63317d234a.ctex"
+uid="uid://dvsnwmalw6r5i"
+path="res://.godot/imported/door_sprite.png-fda508ce43e0e54f4c748a12094e8ba1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/wood_tile.png"
-dest_files=["res://.godot/imported/wood_tile.png-4e3e0712c8a8be3dcb4d4a63317d234a.ctex"]
+source_file="res://assets/sprites/door_sprite.png"
+dest_files=["res://.godot/imported/door_sprite.png-fda508ce43e0e54f4c748a12094e8ba1.ctex"]
 
 [params]
 

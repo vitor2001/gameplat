@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brvekq4xrjhe3"
-path="res://.godot/imported/grass_tile.png-2f9bca37059a095ef99eb5bca3ebdbdc.ctex"
+uid="uid://fcrefa2bbvan"
+path="res://.godot/imported/crate_sprite.png-7b2e6c411dc75512491ac41645fccb16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/grass_tile.png"
-dest_files=["res://.godot/imported/grass_tile.png-2f9bca37059a095ef99eb5bca3ebdbdc.ctex"]
+source_file="res://assets/sprites/crate_sprite.png"
+dest_files=["res://.godot/imported/crate_sprite.png-7b2e6c411dc75512491ac41645fccb16.ctex"]
 
 [params]
 
