@@ -6,8 +6,12 @@ signal stage_finished
 signal player_fell
 signal switched(name: String)
 signal sound_requested(name: String)
+signal objective_changed(text: String)
+signal enemies_changed(defeated: int, total: int)
+signal lives_changed(count: int)
 
 const PlayerScript := preload("res://scripts/player.gd")
+const EnemyScript := preload("res://scripts/enemy.gd")
 const LEVELS := [
 	{
 		"title": "O início da aventura",
@@ -17,7 +21,8 @@ const LEVELS := [
 		"platforms": [[0, 230, 1720, 40], [395, 170, 120, 10], [840, 158, 135, 10], [1260, 170, 120, 10]],
 		"hearts": [[260, 196], [455, 163], [900, 148], [1315, 163], [1570, 196]],
 		"checkpoints": [840],
-		"crate": null
+		"crate": null,
+		"enemies": [[510, 440, 590], [1010, 940, 1080], [1450, 1380, 1510]]
 	},
 	{
 		"title": "Memórias de Campos",
@@ -28,7 +33,8 @@ const LEVELS := [
 		"hearts": [[220, 196], [360, 163], [785, 150], [1160, 163], [1575, 150], [1775, 196]],
 		"checkpoints": [720, 1450],
 		"crate": [900, 230],
-		"plate": [1040, 219]
+		"plate": [1040, 219],
+		"enemies": [[540, 470, 610], [1190, 1120, 1260], [1570, 1500, 1640]]
 	},
 	{
 		"title": "Nosso destino",
@@ -39,7 +45,9 @@ const LEVELS := [
 		"hearts": [[210, 196], [435, 163], [850, 150], [1285, 163], [1730, 150], [1950, 196]],
 		"checkpoints": [790, 1460],
 		"crate": [1290, 230],
-		"final": true
+		"final": true,
+		"plate": [1630, 219],
+		"enemies": [[590, 520, 660], [1070, 1000, 1140], [1770, 1700, 1840]]
 	}
 ]
 
@@ -48,9 +56,14 @@ var players: Array[CharacterBody2D] = []
 var active_player := 0
 var hearts := 0
 var total_hearts := 0
+var defeated_enemies := 0
+var total_enemies := 0
+var lives := 3
 var checkpoint := Vector2.ZERO
 var gate_open := false
 var crate: Node2D
+var plate: Node2D
+var enemies: Array[Area2D] = []
 var plate_x := -1.0
 var gate: Node2D
 var camera: Camera2D
@@ -64,10 +77,16 @@ func _build_level() -> void:
 	for child in get_children():
 		child.queue_free()
 	players.clear()
+	active_player = 0
 	hearts = 0
+	total_hearts = 0
+	defeated_enemies = 0
+	lives = 3
 	gate_open = false
 	elapsed = 0.0
 	crate = null
+	plate = null
+	enemies.clear()
 	plate_x = -1.0
 	var data: Dictionary = LEVELS[level_index]
 	checkpoint = data.start
@@ -79,11 +98,16 @@ func _build_level() -> void:
 		_add_heart(Vector2(heart_position[0], heart_position[1]))
 	for checkpoint_x in data.checkpoints:
 		_add_checkpoint(float(checkpoint_x))
+	total_enemies = data.enemies.size()
+	for enemy_data in data.enemies:
+		_add_enemy(enemy_data)
 	if data.get("crate") != null:
 		_add_crate(data.crate)
 		plate_x = float(data.get("plate", [data.width - 420, 220])[0])
 		_add_plate(plate_x)
 	gate = _add_gate(float(data.width) - 100.0)
+	gate_open = crate == null
+	gate.call("set_open", gate_open)
 	for id in 2:
 		var player: CharacterBody2D = PlayerScript.new()
 		player.setup(id)
@@ -102,6 +126,9 @@ func _build_level() -> void:
 	players[active_player].add_child(camera)
 	camera.make_current()
 	hearts_changed.emit(hearts, total_hearts)
+	enemies_changed.emit(defeated_enemies, total_enemies)
+	lives_changed.emit(lives)
+	objective_changed.emit(get_objective())
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -115,18 +142,15 @@ func _physics_process(delta: float) -> void:
 		if absf(p.global_position.y - crate.global_position.y) < 30.0 and absf(p.global_position.x - crate.global_position.x) < 38.0:
 			crate.position.x = clampf(crate.position.x + p.facing * 85.0 * delta, 40.0, float(LEVELS[level_index].width) - 120.0)
 	if crate != null:
-		var player_on_plate := false
-		for p in players:
-			if absf(p.global_position.x - plate_x) < 24.0 and absf(p.global_position.y - 218.0) < 38.0:
-				player_on_plate = true
-		gate_open = gate_open or absf(crate.position.x - plate_x) < 30.0 or player_on_plate
-		gate.visible = not gate_open
+		var was_open := gate_open
+		gate_open = gate_open or absf(crate.position.x - plate_x) < 26.0
+		plate.call("set_active", gate_open)
 		gate.call("set_open", gate_open)
-		if gate_open:
-			gate.queue_redraw()
+		if gate_open and not was_open:
+			sound_requested.emit("checkpoint")
+			objective_changed.emit(get_objective())
 	else:
 		gate_open = true
-		gate.visible = false
 		gate.call("set_open", true)
 	var goal_x := float(LEVELS[level_index].width) - 100.0
 	if players[active_player].global_position.x >= goal_x and gate_open:
@@ -251,11 +275,19 @@ func _add_crate(at: Array) -> void:
 	add_child(crate)
 
 func _add_plate(x: float) -> void:
-	var marker := Node2D.new()
-	marker.position = Vector2(x, 230)
-	marker.set_script(load("res://scripts/props.gd"))
-	marker.kind = "plate"
-	add_child(marker)
+	plate = Node2D.new()
+	plate.position = Vector2(x, 230)
+	plate.set_script(load("res://scripts/props.gd"))
+	plate.kind = "plate"
+	add_child(plate)
+
+func _add_enemy(data: Array) -> void:
+	var enemy: Area2D = EnemyScript.new()
+	enemy.position = Vector2(data[0], 230)
+	enemy.configure(float(data[1]), float(data[2]), int(LEVELS[level_index].theme))
+	enemy.touched.connect(_on_enemy_touched)
+	add_child(enemy)
+	enemies.append(enemy)
 
 func _add_gate(x: float) -> Node2D:
 	var result := Node2D.new()
@@ -264,6 +296,32 @@ func _add_gate(x: float) -> Node2D:
 	result.kind = "portal" if LEVELS[level_index].get("final", false) else "gate"
 	add_child(result)
 	return result
+
+func _on_enemy_touched(body: Node2D, enemy: Area2D) -> void:
+	if not (body is CharacterBody2D) or not is_instance_valid(enemy):
+		return
+	var player := body as CharacterBody2D
+	if player.velocity.y > 20.0 and player.global_position.y < enemy.global_position.y - 5.0:
+		defeated_enemies += 1
+		player.velocity.y = -250.0
+		enemy.queue_free()
+		sound_requested.emit("collect")
+		enemies_changed.emit(defeated_enemies, total_enemies)
+		return
+	if player.invulnerable:
+		return
+	lives = maxi(lives - 1, 0)
+	lives_changed.emit(lives)
+	player.velocity = Vector2.ZERO
+	player.global_position = checkpoint
+	player.invulnerable = true
+	sound_requested.emit("jump")
+	if lives == 0:
+		_build_level()
+		return
+	await get_tree().create_timer(1.0).timeout
+	if is_instance_valid(player):
+		player.invulnerable = false
 
 func _add_scenery() -> void:
 	var theme := int(LEVELS[level_index].theme)
@@ -292,3 +350,10 @@ func get_title() -> String:
 
 func get_active_name() -> String:
 	return "Vitor" if active_player == 0 else "Lari"
+
+func get_objective() -> String:
+	if crate != null and not gate_open:
+		return "Meta: Vitor segure E e leve a caixa à placa."
+	if LEVELS[level_index].get("final", false):
+		return "Meta: leve Vitor e Lari até o portal."
+	return "Meta: alcance a saída no fim da fase."

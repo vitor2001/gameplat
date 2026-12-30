@@ -97,20 +97,33 @@ func _start_stage(index: int) -> void:
 	add_child(world)
 	world.start_level(index)
 	world.hearts_changed.connect(_on_hearts_changed)
+	world.enemies_changed.connect(_on_enemies_changed)
+	world.lives_changed.connect(_on_lives_changed)
+	world.objective_changed.connect(hud.update_objective)
 	world.stage_finished.connect(_on_stage_finished)
 	world.switched.connect(_on_switched)
 	world.sound_requested.connect(audio.play_effect)
 	mode = "playing"
 	get_tree().paused = false
-	hud.show_game(world.get_title(), world.hearts, world.total_hearts, world.get_active_name())
+	hud.show_game(world.get_title(), world.hearts, world.total_hearts, world.get_active_name(), world.defeated_enemies, world.total_enemies, world.lives, world.get_objective())
 
 func _on_hearts_changed(count: int, total: int) -> void:
-	if is_instance_valid(world):
-		hud.update_hearts(count, total, world.get_active_name())
+	_refresh_hud()
+
+func _on_enemies_changed(_defeated: int, _total: int) -> void:
+	_refresh_hud()
+
+func _on_lives_changed(_count: int) -> void:
+	_refresh_hud()
 
 func _on_switched(active_name: String) -> void:
-	if is_instance_valid(world):
-		hud.update_hearts(world.hearts, world.total_hearts, active_name)
+	_refresh_hud(active_name)
+
+func _refresh_hud(active_name: String = "") -> void:
+	if not is_instance_valid(world):
+		return
+	var name_to_show := active_name if not active_name.is_empty() else world.get_active_name()
+	hud.update_status(world.hearts, world.total_hearts, name_to_show, world.defeated_enemies, world.total_enemies, world.lives)
 
 func _on_stage_finished() -> void:
 	if mode != "playing":

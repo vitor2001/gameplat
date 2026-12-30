@@ -16,8 +16,22 @@ func _run() -> void:
 		return
 	if not _expect(world.total_hearts > 0, "Level one should contain collectible hearts"):
 		return
-	await create_timer(0.6).timeout
+	if not _expect(world.total_enemies >= 3, "The first level should have patrolling enemies"):
+		return
+	if not _expect(world.gate.visible, "The open first-level exit should remain visible"):
+		return
+	if not _expect(world.get_objective().contains("Meta:"), "The current stage goal should be stated clearly"):
+		return
 	var vitor: CharacterBody2D = world.players[0]
+	var enemy: Area2D = world.enemies[0]
+	vitor.global_position = enemy.global_position + Vector2(0, -15)
+	vitor.velocity.y = 80.0
+	world.call("_on_enemy_touched", vitor, enemy)
+	if not _expect(world.defeated_enemies == 1 and world.lives == 3, "Landing on an enemy should defeat it and bounce the player"):
+		return
+	vitor.global_position = Vector2(145, 230)
+	vitor.velocity = Vector2.ZERO
+	await create_timer(0.6).timeout
 	var vitor_sprite := vitor.get_node("CharacterSprite") as Sprite2D
 	var lari_sprite := world.players[1].get_node("CharacterSprite") as Sprite2D
 	if not _expect(vitor_sprite.texture != null and vitor_sprite.vframes == 3, "Vitor's complete three-row animation sheet should load"):
@@ -87,15 +101,21 @@ func _run() -> void:
 		return
 	if not _expect(barrier.collision_layer == 1, "The Campos door should block the path before the plate"):
 		return
+	if not _expect(world.get_objective().contains("segure E"), "The HUD objective should explain how to use the crate"):
+		return
+	world.players[0].global_position = Vector2(world.plate_x, 230)
+	await create_timer(0.05).timeout
+	if not _expect(not world.gate_open, "Standing on the switch must not make the useful crate optional"):
+		return
 	var crate: Node2D = world.crate
 	var original_crate_x := crate.position.x
 	world.players[0].global_position = crate.global_position + Vector2(-24, 0)
 	world.call("_interact")
 	if not _expect(crate.position.x > original_crate_x, "Vitor should be able to push the crate"):
 		return
-	world.players[0].global_position = Vector2(world.plate_x, 230)
+	crate.position.x = world.plate_x
 	await create_timer(0.05).timeout
-	if not _expect(world.gate_open, "Plate should open doorway (player=%s plate=%s)" % [world.players[0].global_position, world.plate_x]):
+	if not _expect(world.gate_open, "Pushing the crate onto the plate should open the doorway"):
 		return
 	if not _expect(barrier.collision_layer == 0, "The opened door should no longer block the path"):
 		return
