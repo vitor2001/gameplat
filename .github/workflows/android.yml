@@ -1,0 +1,59 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          curl -L --fail --silent --show-error https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o templates.tpz
+          unzip -q templates.tpz -d templates
+          cp templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+      - name: Import project
+        run: godot --headless --editor --path . --import --quit
+      - name: Run gameplay smoke test
+        run: timeout 60s godot --headless --path . --script res://tests/smoke_test.gd
+      - name: Create ephemeral debug signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 10000
+          sed -i "s|^keystore/debug=.*|keystore/debug=\"$HOME/.android/debug.keystore\"|" export_presets.cfg
+          sed -i 's|^keystore/debug_user=.*|keystore/debug_user="androiddebugkey"|' export_presets.cfg
+          sed -i 's|^keystore/debug_password=.*|keystore/debug_password="android"|' export_presets.cfg
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/NossaAventura.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NossaAventura-Android
+          path: build/NossaAventura.apk
+          if-no-files-found: error
